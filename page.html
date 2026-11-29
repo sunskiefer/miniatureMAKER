@@ -1,0 +1,184 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>miniatureMaker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#141414;--panel:#1f1f1f;--panel2:#2a2a2a;--ink:#ececec;--mute:#9a9a9a;--acc:#1ab463;--ok:#1ab463;--bad:#ff6b6b;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:18px 28px;background:#1f1f1f;border-bottom:1px solid #333;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+h1{margin:0;font-size:30px}h2{margin:0 0 12px;font-size:24px}.sub{color:var(--mute)}
+main{padding:22px 28px;display:grid;gap:22px;max-width:1400px;margin:auto}
+.card{background:var(--panel);border-radius:14px;padding:20px}
+label{display:block;color:var(--mute);margin:8px 0 4px}
+input,select{background:var(--panel2);color:var(--ink);border:1px solid #444;border-radius:9px;padding:11px 13px;font-size:18px;width:100%}
+.row{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:13px 22px;font-size:19px;font-weight:700;cursor:pointer}
+button.alt{background:#3a3a3a}button.ok{background:var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+#status{padding:12px 16px;border-radius:10px;background:var(--panel2);min-height:50px}
+#status.err{background:#4a2326;color:#ffd6d6}#status.good{background:#173a29}
+.list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.pl{background:var(--panel2);border-radius:12px;padding:12px;cursor:pointer;border:3px solid transparent}
+.pl.sel{border-color:var(--acc)}.pl .nm{font-weight:700;margin:8px 0 2px;word-break:break-word}
+.pl small{color:var(--mute);display:block}.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:15px;margin-right:6px}
+.t-ok{background:#173a29}.t-warn{background:#3d3d3d}
+.tilebox{width:270px;height:110px;background:#000;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:15px;text-align:center}
+.tilebox img,.tilebox canvas{width:270px;height:110px;display:block}
+.edit{display:grid;gap:22px;grid-template-columns:minmax(300px,600px) 1fr;align-items:start}
+#view{width:540px;max-width:100%;aspect-ratio:270/110;background:#000;border-radius:10px;cursor:grab;touch-action:none}
+.drop{border:3px dashed #555;border-radius:12px;padding:20px;text-align:center;color:var(--mute);margin-bottom:12px}
+.drop.over{border-color:var(--acc);color:var(--ink)}
+.picker{background:#0e0e0e;border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(3,max-content);gap:10px;overflow:auto}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid #333}
+.hide{display:none}
+</style></head><body>
+<header><h1>miniatureMaker</h1><span class="sub">Your own picture on a plugin tile in Sounds &gt; INSTRUMENTS &middot; free, runs on your computer</span></header>
+<main>
+<div class="card"><h2>1. Connect to the Force</h2>
+<div class="row"><div><label>Force IP address</label><input id="host" placeholder="e.g. 192.168.1.50"></div>
+<div><label>User</label><input id="user" autocomplete="off"></div>
+<div><label>Password</label><input id="pw" type="password" autocomplete="off"></div>
+<div><label>Port</label><input id="port" value="22"></div></div>
+<div class="btns"><button id="bConnect">Test connection</button><button id="bScan" class="alt" disabled>Scan for plugins</button><button id="bDisc" class="alt hide">Disconnect</button></div>
+<p class="sub">The password stays in this program's memory only and is sent only to the Force. Nothing is written to the Force until you press Send or Restore.</p></div>
+
+<div id="status">Fill in the Force details and press Test connection.</div>
+
+<div class="card hide" id="cList"><h2>2. Drag a picture onto a plugin</h2><p class="sub">Drop an image on any plugin tile below: it is made the right size (270&times;110, cropped to fill) and put in the right place on the Force straight away. Drop several images on the empty space to match them to plugins by file name. Click a plugin if you want to adjust the crop first.</p><div class="list" id="list"></div></div>
+
+<div class="card hide" id="cEdit"><h2>3. Make the tile for <span id="selName"></span></h2>
+<div class="edit"><div>
+<div class="drop" id="drop">Drop an image here, or <button class="alt" id="bFile">choose a file</button><input type="file" id="file" accept="image/*" class="hide"></div>
+<canvas id="view" width="540" height="220"></canvas>
+<p class="sub"><span id="tileNote"></span>. Drag the picture to move it, use the slider to zoom.</p></div>
+<div><label>How to fit the picture</label>
+<select id="mode"><option value="crop">Crop to fill (no bars)</option><option value="fit">Fit whole picture (bars)</option><option value="stretch">Stretch to the tile</option></select>
+<label>Zoom</label><input type="range" id="zoom" min="100" max="400" value="100">
+<label>Bar colour (Fit mode)</label><input type="color" id="bar" value="#000000" style="height:48px">
+<label>Current tile on the Force</label><div class="tilebox" id="cur">-</div>
+<label>How it will look in the picker (your tile in the second slot)</label>
+<div class="picker" id="picker"><div class="tilebox"></div><div class="tilebox"><canvas id="pv" width="270" height="110"></canvas></div><div class="tilebox"></div></div>
+<div class="btns"><button id="bSend" class="ok" disabled>Copy tile to the Force</button><button id="bRestore" class="alt" disabled>Restore the original tile</button></div>
+<p class="sub">Before the first change the old tile is backed up on the Force. Tiles are read when the picker is drawn, so reopen Sounds &gt; INSTRUMENTS to see it.</p>
+</div></div></div>
+
+<div class="card hide" id="cBatch"><h2>Batch: send many tiles at once</h2>
+<p class="sub">Choose several images named after the plugins (e.g. GAIAXXL.png). Each is cropped to fill the tile, centred, and matched to a plugin by name; fix any match in the list, then send. (For a custom crop, use the single-plugin editor above.)</p>
+<button class="alt" id="bBatchFile">Choose images</button><input type="file" id="bfile" accept="image/*" multiple class="hide">
+<table id="btab" class="hide"><thead><tr><th>Image</th><th>Plugin</th><th></th></tr></thead><tbody></tbody></table>
+<div class="btns"><button id="bBatchSend" class="ok hide">Send all matched tiles</button></div></div>
+</main>
+<script>
+const TOKEN="__TOKEN__",W=270,H=110;
+const $=id=>document.getElementById(id);
+let plugins=[],sel=null,img=null,ox=0,oy=0,connected=false;
+async function api(p,b){const r=await fetch(p,{method:"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:JSON.stringify(b||{})});return r.json();}
+function status(t,cls){const s=$("status");s.textContent=t;s.className=cls||"";}
+async function busy(label,fn){status(label);try{return await fn();}catch(e){status("Problem: "+e,"err");}}
+$("bConnect").onclick=()=>busy("Connecting...",async()=>{
+ const r=await api("/api/connect",{host:$("host").value,port:$("port").value,user:$("user").value,password:$("pw").value});
+ if(r.error){status(r.error,"err");return;}
+ connected=true;$("bScan").disabled=false;$("bDisc").classList.remove("hide");status("Connected to "+r.host+". Press Scan for plugins.","good");});
+$("bDisc").onclick=async()=>{await api("/api/disconnect");connected=false;$("bScan").disabled=true;$("bDisc").classList.add("hide");
+ $("cList").classList.add("hide");$("cEdit").classList.add("hide");$("cBatch").classList.add("hide");$("pw").value="";status("Disconnected.");};
+$("bScan").onclick=()=>busy("Scanning the Force for plugin folders (can take a minute)...",async()=>{
+ const r=await api("/api/scan");if(r.error){status(r.error,"err");return;}
+ plugins=r.plugins;sel=null;renderList();
+ status(plugins.length?("Found "+plugins.length+" plugin folder(s). Pick one."):"No plugin folders with a 'Plugin Skins' folder were found.",plugins.length?"good":"err");});
+function pname(n){const m=n.match(/ - VST - (.*)$/);return m?m[1]:n;}
+function renderList(){
+ const L=$("list");L.innerHTML="";
+ plugins.forEach((p,i)=>{const d=document.createElement("div");d.className="pl"+(sel===i?" sel":"");
+  d.innerHTML='<div class="tilebox" id="t'+i+'">loading...</div><div class="nm"></div><small></small>';
+  d.querySelector(".nm").textContent=pname(p.name);
+  const sm=d.querySelector("small");
+  sm.innerHTML=(p.tile?'<span class="tag t-ok">has a tile</span>':'<span class="tag t-warn">no tile (folder tile)</span>')+
+   (p.presets?'<span class="tag t-ok">'+p.presets+' preset file(s)</span>':'<span class="tag t-warn">no preset: tile will not open it on tap</span>');
+  d.onclick=()=>pick(i);
+  d.ondragover=e=>{e.preventDefault();d.classList.add("sel");};
+  d.ondragleave=()=>d.classList.toggle("sel",sel===i);
+  d.ondrop=e=>{e.preventDefault();e.stopPropagation();d.classList.toggle("sel",sel===i);quickSend(i,e.dataTransfer.files[0]);};
+  L.appendChild(d);loadTile(i);});
+ $("cList").classList.toggle("hide",!plugins.length);$("cBatch").classList.toggle("hide",!plugins.length);
+ $("cEdit").classList.add("hide");}
+async function loadTile(i,target){
+ const r=await api("/api/tile",{skin:plugins[i].skin});const box=target||$("t"+i);if(!box)return;
+ if(r.data){box.innerHTML="";const im=new Image();im.src="data:"+r.mime+";base64,"+r.data;box.appendChild(im);}else box.textContent="no tile";}
+function sizeCanvases(p){const v=$("view"),pv=$("pv");v.width=540;v.height=Math.round(540*p.h/p.w);pv.width=p.w;pv.height=p.h;
+ v.style.aspectRatio=p.w+"/"+p.h;document.querySelectorAll(".picker .tilebox").forEach(b=>{b.style.width=p.w+"px";b.style.height=p.h+"px";});
+ pv.style.width=p.w+"px";pv.style.height=p.h+"px";$("tileNote").textContent="Tile size for this plugin: "+p.w+"\u00d7"+p.h+" (taken from the tile your MPC OS already shows"+(p.tile?")":", default size)");redraw();}
+function pick(i){sel=i;sizeCanvases(plugins[i]);document.querySelectorAll(".pl").forEach((e,k)=>e.classList.toggle("sel",k===i));
+ $("selName").textContent=pname(plugins[i].name);$("cEdit").classList.remove("hide");
+ $("bSend").disabled=!img;$("bRestore").disabled=!plugins[i].canRestore;$("cur").textContent="loading...";loadTile(i,$("cur"));
+ $("cEdit").scrollIntoView({behavior:"smooth"});}
+// ---- image fitting ----
+function render(cv,im,mode,zoom,px,py,bar){
+ const c=cv.getContext("2d");const w=cv.width,h=cv.height;c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
+ c.fillStyle=bar;c.fillRect(0,0,w,h);if(!im)return;
+ if(mode==="stretch"){c.drawImage(im,0,0,w,h);return;}
+ const s=(mode==="crop"?Math.max(w/im.width,h/im.height):Math.min(w/im.width,h/im.height))*zoom;
+ const dw=im.width*s,dh=im.height*s;
+ c.drawImage(im,(w-dw)/2+px*w,(h-dh)/2+py*h,dw,dh);}
+function redraw(){const mode=$("mode").value,z=$("zoom").value/100,bar=$("bar").value;
+ render($("view"),img,mode,z,ox,oy,bar);render($("pv"),img,mode,z,ox,oy,bar);}
+["mode","zoom","bar"].forEach(id=>$(id).oninput=redraw);
+function loadFile(f){if(!f)return;const u=URL.createObjectURL(f);const im=new Image();
+ im.onload=()=>{img=im;ox=oy=0;redraw();$("bSend").disabled=(sel===null);};im.src=u;}
+$("bFile").onclick=()=>$("file").click();$("file").onchange=e=>loadFile(e.target.files[0]);
+const dz=$("drop");dz.ondragover=e=>{e.preventDefault();dz.classList.add("over");};dz.ondragleave=()=>dz.classList.remove("over");
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove("over");loadFile(e.dataTransfer.files[0]);};
+let drag=null;const v=$("view");
+v.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox,oy};v.setPointerCapture(e.pointerId);v.style.cursor="grabbing";};
+v.onpointermove=e=>{if(!drag)return;const r=v.getBoundingClientRect();ox=drag.ox+(e.clientX-drag.x)/r.width;oy=drag.oy+(e.clientY-drag.y)/r.height;redraw();};
+v.onpointerup=()=>{drag=null;v.style.cursor="grab";};
+function pngB64(cv){return new Promise(res=>cv.toBlob(b=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(",")[1]);fr.readAsDataURL(b);},"image/png"));}
+function out270(im,mode,zoom,px,py,bar,w,h){const c=document.createElement("canvas");c.width=w||W;c.height=h||H;render(c,im,mode,zoom,px,py,bar);return c;}
+$("bSend").onclick=()=>busy("Sending the tile...",async()=>{
+ if(sel===null||!img)return;const p=plugins[sel];
+ const b64=await pngB64(out270(img,$("mode").value,$("zoom").value/100,ox,oy,$("bar").value,p.w,p.h));
+ const r=await api("/api/send",{skin:p.skin,png:b64});
+ if(r.error){status(r.error,"err");return;}
+ p.tile="png";p.canRestore=true;$("bRestore").disabled=false;loadTile(sel,$("cur"));loadTile(sel);
+ status("Done: the tile for "+pname(p.name)+" is on the Force. Reopen Sounds > INSTRUMENTS to see it."+(p.presets?"":" Note: this plugin has no preset file, so tapping the tile will not open it."),"good");});
+$("bRestore").onclick=()=>busy("Restoring...",async()=>{
+ if(sel===null)return;const p=plugins[sel];const r=await api("/api/restore",{skin:p.skin});
+ if(r.error){status(r.error,"err");return;}
+ p.canRestore=false;$("bRestore").disabled=true;loadTile(sel,$("cur"));loadTile(sel);status(r.message,"good");});
+// ---- drag straight onto a plugin ----
+function readImg(f){return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=URL.createObjectURL(f);});}
+async function quickSend(i,f){if(!f)return;const p=plugins[i];status("Sending "+f.name+" to "+pname(p.name)+"...");
+ const im=await readImg(f);if(!im){status("That file is not a picture I can read.","err");return;}
+ const r=await api("/api/send",{skin:p.skin,png:await pngB64(out270(im,"crop",1,0,0,"#000",p.w,p.h))});
+ if(r.error){status(r.error,"err");return;}
+ p.tile="png";p.canRestore=true;loadTile(i);if(sel===i){loadTile(i,$("cur"));$("bRestore").disabled=false;}
+ status("Done: "+pname(p.name)+" now has your tile. Reopen Sounds > INSTRUMENTS to see it."+(p.presets?"":" (No preset file, so tapping it will not open the plugin.)"),"good");}
+// drop several files on empty space = match by name and send
+document.addEventListener("dragover",e=>e.preventDefault());
+document.addEventListener("drop",async e=>{e.preventDefault();if(!plugins.length)return;
+ const fs=[...e.dataTransfer.files];let ok=0,skip=[];
+ for(const f of fs){const stem=f.name.replace(/\.[^.]+$/,"");const k=plugins.findIndex(p=>norm(pname(p.name))===norm(stem));
+  if(k<0){skip.push(f.name);continue;}await quickSend(k,f);ok++;}
+ if(fs.length>1||skip.length)status("Sent "+ok+" tile(s)."+(skip.length?" No plugin matched the name of: "+skip.join(", ")+" (drop those straight onto a plugin instead).":""),skip.length?"err":"good");});
+// ---- batch ----
+let batch=[];
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
+$("bBatchFile").onclick=()=>$("bfile").click();
+$("bfile").onchange=async e=>{batch=[];for(const f of e.target.files){
+ const im=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=URL.createObjectURL(f);});
+ if(!im)continue;const stem=f.name.replace(/\.[^.]+$/,"");let m=-1;
+ plugins.forEach((p,k)=>{if(m<0&&norm(pname(p.name))===norm(stem))m=k;});
+ batch.push({f,im,m});}
+ renderBatch();};
+function renderBatch(){const tb=$("btab").querySelector("tbody");tb.innerHTML="";
+ batch.forEach((b,k)=>{const tr=document.createElement("tr");const td1=document.createElement("td");td1.textContent=b.f.name;
+  const td2=document.createElement("td");const s=document.createElement("select");
+  s.innerHTML='<option value="-1">(skip)</option>'+plugins.map((p,i)=>'<option value="'+i+'">'+pname(p.name).replace(/</g,"&lt;")+'</option>').join("");
+  s.value=b.m;s.onchange=()=>{b.m=+s.value;};td2.appendChild(s);
+  const td3=document.createElement("td");const c=out270(b.im,"crop",1,0,0,"#000");c.style.width="135px";td3.appendChild(c);
+  tr.append(td1,td2,td3);tb.appendChild(tr);});
+ $("btab").classList.toggle("hide",!batch.length);$("bBatchSend").classList.toggle("hide",!batch.length);}
+$("bBatchSend").onclick=()=>busy("Sending the batch...",async()=>{
+ let ok=0,fail=[];for(const b of batch){if(b.m<0)continue;const p=plugins[b.m];
+  const r=await api("/api/send",{skin:p.skin,png:await pngB64(out270(b.im,"crop",1,0,0,"#000",p.w,p.h))});
+  if(r.error)fail.push(pname(p.name)+": "+r.error);else{ok++;p.tile="png";p.canRestore=true;}}
+ renderList();status("Batch done: "+ok+" tile(s) sent."+(fail.length?" Problems: "+fail.join(" | "):""),fail.length?"err":"good");});
+redraw();
+</script></body></html>
