@@ -89,6 +89,9 @@ func (s *session) connect(host, port, user, pw string) error {
 	if port == "" {
 		port = "22"
 	}
+	if user == "" {
+		user = "root" // the Force only asks for its IP and password
+	}
 	cfg := &ssh.ClientConfig{
 		User: user,
 		Auth: []ssh.AuthMethod{

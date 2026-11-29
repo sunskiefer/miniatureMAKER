@@ -23,11 +23,11 @@ Download from the **Releases** page of this repo:
 
 A black window opens and a page opens in your browser. It runs on **your own computer only** (address `127.0.0.1`); close the window to stop it.
 
-You need your Force on the same network, with **SSH turned on**, and its IP address, user name and password.
+You need your Force on the same network, with **SSH turned on**, and its IP address and password.
 
 ## How to use
 
-1. **Connect.** Type the Force's IP address, the user and the password, press **Test connection**, then **Scan for plugins**. The scan lists every plugin folder on the Force that has a `Plugin Skins` folder, each with its current tile.
+1. **Connect.** Type the Force's IP address and its password, press **Test connection**, then **Scan for plugins**. The scan lists every plugin folder on the Force that has a `Plugin Skins` folder, each with its current tile.
 2. **Drag a picture onto a plugin.** Drop any image on a plugin's card. It is cropped to fill the tile, made the right size, and copied to the right place on the Force straight away.
 3. **See it.** Reopen **Sounds > INSTRUMENTS** on the Force. Tiles are read when the page is drawn, so no restart is needed.
 
@@ -58,10 +58,9 @@ For each plugin it writes one file: `<plugin folder>/Plugin Skins/browser_images
 **"Could not reach the Force".**
 - Check the IP address (on the Force or in your router's list of devices) and that the Force and your computer are on the same network.
 - SSH must be on, on the Force's side. If another program (for example an SSH client) can't connect either, the problem is the Force's SSH, not this tool.
-- If you changed the SSH port, put it in the Port box (default 22).
 - Firewalls or VPNs on your computer can block it; try turning the VPN off.
 
-**"The Force refused the user name or password."** Use the same user and password you use to log in to the Force over SSH. Check for typos and caps lock.
+**"The Force refused the user name or password."** Check the password (typos, caps lock). The tool logs in as `root`, so the Force's SSH must accept `root` with that password. Check for typos and caps lock.
 
 **Scan finds no plugins (or too few).**
 - Only plugin folders that contain a `Plugin Skins` folder are listed. A plugin installed without a skin won't show.

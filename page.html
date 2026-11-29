@@ -34,9 +34,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;bord
 <main>
 <div class="card"><h2>1. Connect to the Force</h2>
 <div class="row"><div><label>Force IP address</label><input id="host" placeholder="e.g. 192.168.1.50"></div>
-<div><label>User</label><input id="user" autocomplete="off"></div>
-<div><label>Password</label><input id="pw" type="password" autocomplete="off"></div>
-<div><label>Port</label><input id="port" value="22"></div></div>
+<div><label>Password</label><input id="pw" type="password" autocomplete="off"></div></div>
 <div class="btns"><button id="bConnect">Test connection</button><button id="bScan" class="alt" disabled>Scan for plugins</button><button id="bDisc" class="alt hide">Disconnect</button></div>
 <p class="sub">The password stays in this program's memory only and is sent only to the Force. Nothing is written to the Force until you press Send or Restore.</p></div>
 
@@ -74,7 +72,7 @@ async function api(p,b){const r=await fetch(p,{method:"POST",headers:{"X-Token":
 function status(t,cls){const s=$("status");s.textContent=t;s.className=cls||"";}
 async function busy(label,fn){status(label);try{return await fn();}catch(e){status("Problem: "+e,"err");}}
 $("bConnect").onclick=()=>busy("Connecting...",async()=>{
- const r=await api("/api/connect",{host:$("host").value,port:$("port").value,user:$("user").value,password:$("pw").value});
+ const r=await api("/api/connect",{host:$("host").value,port:"22",user:"",password:$("pw").value});
  if(r.error){status(r.error,"err");return;}
  connected=true;$("bScan").disabled=false;$("bDisc").classList.remove("hide");status("Connected to "+r.host+". Press Scan for plugins.","good");});
 $("bDisc").onclick=async()=>{await api("/api/disconnect");connected=false;$("bScan").disabled=true;$("bDisc").classList.add("hide");
