@@ -11,15 +11,15 @@ Free. Licence: [PolyForm Noncommercial 1.0.0](LICENSE.md): free to use, not for 
 
 Nothing to install: no Python, no pip, no libraries. One program.
 
-Download from the **Releases** page of this repo:
+Download from the **[download](download/)** folder of this repo (click the zip, then the download button):
 
 | You have | Download | Run |
 |---|---|---|
-| Windows | `miniatureMaker-Windows.zip` | unzip, double-click `miniatureMaker.exe` |
-| Mac (Apple chip M1/M2/M3...) | `miniatureMaker-Mac-Linux.zip` | `miniatureMaker-mac-apple-silicon` |
-| Mac (Intel) | `miniatureMaker-Mac-Linux.zip` | `miniatureMaker-mac-intel` |
-| Linux / Chromebook with Linux | `miniatureMaker-Mac-Linux.zip` | `miniatureMaker-linux-amd64` (or `-arm64`) |
-| Windows on ARM | `miniatureMaker-Mac-Linux.zip` | `miniatureMaker-windows-arm64.exe` |
+| Windows | [`miniatureMaker-Windows.zip`](download/miniatureMaker-Windows.zip) | unzip, double-click `miniatureMaker.exe` |
+| Mac (Apple chip M1/M2/M3...) | [`miniatureMaker-Mac-Linux.zip`](download/miniatureMaker-Mac-Linux.zip) | `miniatureMaker-mac-apple-silicon` |
+| Mac (Intel) | [`miniatureMaker-Mac-Linux.zip`](download/miniatureMaker-Mac-Linux.zip) | `miniatureMaker-mac-intel` |
+| Linux / Chromebook with Linux | [`miniatureMaker-Mac-Linux.zip`](download/miniatureMaker-Mac-Linux.zip) | `miniatureMaker-linux-amd64` (or `-arm64`) |
+| Windows on ARM | [`miniatureMaker-Mac-Linux.zip`](download/miniatureMaker-Mac-Linux.zip) | `miniatureMaker-windows-arm64.exe` |
 
 A black window opens and a page opens in your browser. It runs on **your own computer only** (address `127.0.0.1`); close the window to stop it.
 
